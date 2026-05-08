@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valyu — Issue Nº 01</title>
+
+<!-- Fraunces (variable serif, italic + opsz), Satoshi (body), JetBrains Mono (marginalia) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600;1,9..144,700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
+
+<style>
+/* ===========================================
+   THEME — editorial monochrome.
+   No color. Hierarchy via type, weight, italic, hairlines.
+   =========================================== */
+:root {
+    /* Paper & ink */
+    --paper:    #F8F7F2;
+    --paper-2:  #F2F0E9;
+    --ink:      #0E0E0E;
+    --ink-soft: #1A1A1A;
+    --mid:      #4D4D4A;
+    --quiet:    #7A7A75;
+    --faint:    #B8B6AD;
+    --hair:     #D9D7CD;
+    --edge:     #E8E6DD;
+
+    /* Inverted (slide 8) */
+    --ink-paper:  #0E0E0E;
+    --ink-text:   #F8F7F2;
+    --ink-quiet:  #8B8B85;
+    --ink-hair:   #2E2E2A;
+
+    /* Type stacks */
+    --serif: 'Fraunces', 'Times New Roman', serif;
+    --sans:  'Satoshi', 'Inter', system-ui, sans-serif;
+    --mono:  'JetBrains Mono', 'Menlo', monospace;
+
+    /* Fluid sizes — clamp guarantees viewport fit */
+    --display-size: clamp(3rem, 11vw, 11rem);
+    --h2-size:      clamp(1.8rem, 5vw, 4.2rem);
+    --h3-size:      clamp(1.1rem, 2vw, 1.5rem);
+    --body-size:    clamp(0.9rem, 1.25vw, 1.1rem);
+    --small-size:   clamp(0.72rem, 0.95vw, 0.88rem);
+    --mono-size:    clamp(0.6rem, 0.78vw, 0.72rem);
+
+    --slide-padding: clamp(1.5rem, 5vw, 5rem);
+    --gutter:        clamp(1rem, 2.5vw, 2.5rem);
+
+    --ease:     cubic-bezier(0.22, 0.61, 0.36, 1);
+    --duration: 0.9s;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow-x: hidden; }
+html {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    background: var(--paper);
+}
+body {
+    font-family: var(--sans);
+    color: var(--ink);
+    font-size: var(--body-size);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01", "ss02", "kern";
+}
+
+/* Subtle paper texture — barely-there grain.
+   SVG noise, low opacity, layered over the page. */
+body::before {
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.05;
+    mix-blend-mode: multiply;
+}
+
+/* ===========================================
+   SLIDE — exact viewport, no scroll inside.
+   =========================================== */
+.slide {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    padding: var(--slide-padding);
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+}
+
+/* Slide masthead (top rule + brand + index) */
+.masthead {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    padding: clamp(1rem, 2.4vw, 1.6rem) clamp(1.5rem, 5vw, 5rem);
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--hair);
+    font-family: var(--mono);
+    font-size: var(--mono-size);
+    color: var(--quiet);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    z-index: 3;
+}
+.masthead__brand { display: flex; align-items: center; gap: 0.6rem; }
+.masthead__brand .mark {
+    display: inline-block;
+    width: 7px; height: 7px;
+    background: var(--ink);
+}
+.masthead__meta { color: var(--faint); }
+
+/* Slide colophon (bottom rule + page number + hint) */
+.colophon {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: clamp(0.85rem, 2.2vw, 1.4rem) clamp(1.5rem, 5vw, 5rem);
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--hair);
+    font-family: var(--mono);
+    font-size: var(--mono-size);
+    color: var(--quiet);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    z-index: 3;
+}
+.colophon__hint { display: flex; align-items: center; gap: 0.5rem; color: var(--faint); }
+.colophon__hint .key {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 1.3rem; height: 1.3rem; padding: 0 0.35rem;
+    border: 1px solid var(--hair);
+    color: var(--mid);
+}
+.colophon__page b {
+    color: var(--ink);
+    font-weight: 500;
+    margin-right: 0.4em;
+}
+
+/* Top hairline draw animation — a deliberate stroke on slide load */
+.slide.is-visible .masthead { animation: rule-in 1.1s var(--ease) both; }
+.slide.is-visible .colophon { animation: rule-in 1.1s var(--ease) both 0.1s; }
+@keyframes rule-in {
+    from { clip-path: inset(0 100% 0 0); }
+    to   { clip-path: inset(0 0 0 0); }
+}
+
+/* Side dots (subtle, paper-friendly) */
+.dots {
+    position: fixed;
+    right: clamp(0.75rem, 1.6vw, 1.4rem);
+    top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column;
+    gap: 0.55rem;
+    z-index: 50;
+}
+.dots button {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--faint);
+    border: none; padding: 0; cursor: pointer;
+    transition: all 0.3s var(--ease);
+}
+.dots button:hover { background: var(--mid); }
+.dots button.is-active {
+    background: var(--ink);
+    transform: scale(1.5);
+}
+
+/* ===========================================
+   REVEAL — restrained, like turning a page.
+   =========================================== */
+.reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+        opacity var(--duration) var(--ease),
+        transform var(--duration) var(--ease);
+}
+.slide.is-visible .reveal { opacity: 1; transform: translateY(0); }
+.slide.is-visible .reveal--1 { transition-delay: 0.30s; }
+.slide.is-visible .reveal--2 { transition-delay: 0.42s; }
+.slide.is-visible .reveal--3 { transition-delay: 0.54s; }
+.slide.is-visible .reveal--4 { transition-delay: 0.66s; }
+.slide.is-visible .reveal--5 { transition-delay: 0.78s; }
+.slide.is-visible .reveal--6 { transition-delay: 0.90s; }
+.slide.is-visible .reveal--7 { transition-delay: 1.02s; }
+
+/* ===========================================
+   TYPOGRAPHY
+   =========================================== */
+.eyebrow {
+    font-family: var(--mono);
+    font-size: var(--small-size);
+    color: var(--ink);
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    margin-bottom: clamp(1rem, 1.8vw, 1.6rem);
+    display: inline-flex; align-items: center; gap: 0.7rem;
+}
+.eyebrow .num {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 600;
+    font-variation-settings: "opsz" 14;
+    text-transform: none;
+    color: var(--ink);
+    font-size: 1.15em;
+    letter-spacing: 0;
+}
+.eyebrow::after {
+    content: ''; flex: 1; max-width: 4rem;
+    height: 1px;
+    background: var(--ink);
+    margin-left: 0.4rem;
+}
+
+h1, h2 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-variation-settings: "opsz" 144;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+}
+h2 {
+    font-size: var(--h2-size);
+    max-width: 22ch;
+}
+h2 em, .em {
+    font-style: italic;
+    font-weight: 600;
+}
+
+.sub {
+    font-family: var(--sans);
+    font-size: clamp(1rem, 1.5vw, 1.3rem);
+    color: var(--mid);
+    max-width: 56ch;
+    margin-top: clamp(1.1rem, 2vw, 1.8rem);
+    line-height: 1.55;
+}
+
+/* ===========================================
+   SLIDE 1 — MASTHEAD
+   =========================================== */
+.cover {
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+    text-align: center;
+    padding: clamp(3rem, 7vw, 6rem) 0;
+}
+.cover__top, .cover__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-family: var(--mono);
+    font-size: var(--mono-size);
+    color: var(--quiet);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+.cover__top span:nth-child(2),
+.cover__bottom span:nth-child(2) { color: var(--ink); }
+.cover__center {
+    display: grid;
+    place-items: center;
+    gap: clamp(1.2rem, 2.5vw, 2rem);
+    padding: clamp(1.5rem, 4vw, 3rem) 0;
+}
+.cover__rule {
+    width: clamp(2.5rem, 6vw, 5rem);
+    height: 1px;
+    background: var(--ink);
+}
+.cover__mark {
+    color: var(--ink);
+    line-height: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.cover__mark svg {
+    width: clamp(15rem, 42vw, 32rem);
+    max-width: 90vw;
+    height: auto;
+    display: block;
+}
+.cover__tagline {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-variation-settings: "opsz" 24;
+    font-size: clamp(1.1rem, 2.2vw, 1.85rem);
+    line-height: 1.3;
+    max-width: 30ch;
+    color: var(--ink-soft);
+}
+.cover__tagline em {
+    font-style: italic;
+    font-weight: 600;
+}
+
+/* ===========================================
+   SLIDE 2 — STATEMENT
+   =========================================== */
+.statement {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-variation-settings: "opsz" 144;
+    font-size: clamp(2.2rem, 6vw, 5.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    max-width: 18ch;
+    color: var(--ink);
+}
+.statement em {
+    font-style: italic;
+    font-weight: 600;
+}
+.statement .strike {
+    color: var(--quiet);
+    text-decoration: line-through;
+    text-decoration-color: var(--ink);
+    text-decoration-thickness: 0.04em;
+    text-underline-offset: 0.08em;
+    font-style: normal;
+}
+
+/* ===========================================
+   SLIDE 3 — PILLARS
+   =========================================== */
+.pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    margin-top: clamp(1.8rem, 3.5vw, 3rem);
+    border-top: 1px solid var(--hair);
+    border-left: 1px solid var(--hair);
+    max-width: 1100px;
+}
+.pillar {
+    padding: clamp(1.1rem, 2vw, 1.8rem);
+    border-right: 1px solid var(--hair);
+    border-bottom: 1px solid var(--hair);
+    background: transparent;
+    position: relative;
+    transition: background 0.35s var(--ease);
+}
+.pillar:hover { background: var(--paper-2); }
+.pillar__num {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 600;
+    font-variation-settings: "opsz" 96;
+    font-size: clamp(2rem, 3.5vw, 3.2rem);
+    line-height: 1;
+    color: var(--ink);
+    margin-bottom: clamp(0.8rem, 1.5vw, 1.2rem);
+    letter-spacing: -0.02em;
+}
+.pillar__title {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(1rem, 1.45vw, 1.25rem);
+    margin-bottom: 0.45rem;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+}
+.pillar__desc {
+    font-size: var(--small-size);
+    color: var(--mid);
+    line-height: 1.6;
+}
+
+/* ===========================================
+   SLIDE 4 — VERTICALS (6 cards, hairline grid)
+   =========================================== */
+.verticals {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--hair);
+    border-left: 1px solid var(--hair);
+    margin-top: clamp(1.5rem, 2.8vw, 2.5rem);
+    max-width: 1200px;
+}
+.vertical {
+    padding: clamp(0.95rem, 1.7vw, 1.5rem);
+    border-right: 1px solid var(--hair);
+    border-bottom: 1px solid var(--hair);
+    position: relative;
+    background: transparent;
+    transition: background 0.35s var(--ease);
+}
+.vertical:hover { background: var(--paper-2); }
+.vertical__head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: clamp(0.8rem, 1.5vw, 1.2rem);
+}
+.vertical__icon {
+    width: clamp(1.4rem, 2vw, 1.7rem);
+    height: clamp(1.4rem, 2vw, 1.7rem);
+    color: var(--ink);
+    stroke-width: 1.5;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.vertical__tag {
+    font-family: var(--mono);
+    font-size: clamp(0.55rem, 0.72vw, 0.68rem);
+    color: var(--quiet);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+.vertical__name {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(0.92rem, 1.35vw, 1.15rem);
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+    letter-spacing: -0.01em;
+}
+.vertical__hint {
+    font-size: clamp(0.72rem, 0.95vw, 0.88rem);
+    color: var(--mid);
+    line-height: 1.5;
+}
+
+/* ===========================================
+   SLIDE 5 — API (code is the inverted moment)
+   =========================================== */
+.code-stage {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    align-items: center;
+    margin-top: clamp(1rem, 2vw, 1.8rem);
+}
+.code-block {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0;
+    border: 1px solid var(--ink);
+    overflow: hidden;
+    box-shadow: 0 24px 50px -28px rgba(14, 14, 14, 0.45),
+                0 4px 12px -6px rgba(14, 14, 14, 0.18);
+}
+.code-block__head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: clamp(0.6rem, 1vw, 0.9rem) clamp(0.95rem, 1.4vw, 1.4rem);
+    border-bottom: 1px solid var(--ink-hair);
+    font-family: var(--mono);
+    font-size: var(--mono-size);
+    color: var(--ink-quiet);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+.code-block__head .filename { color: var(--paper); }
+.code-block pre {
+    padding: clamp(1rem, 1.6vw, 1.6rem);
+    font-family: var(--mono);
+    font-size: clamp(0.7rem, 0.98vw, 0.92rem);
+    line-height: 1.7;
+    color: var(--paper);
+    overflow: hidden;
+}
+/* Token differentiation via weight + italic — no color */
+.code-block .tk-kw   { font-weight: 500; color: var(--paper); }
+.code-block .tk-fn   { font-weight: 500; color: var(--paper); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.code-block .tk-str  { color: #DEDED4; font-style: italic; }
+.code-block .tk-cmt  { color: #888880; font-style: italic; }
+.code-block .tk-prop { color: #C8C8BE; }
+.code-block .tk-num  { color: #DEDED4; }
+
+/* Right-column stacked code blocks (compact variant) */
+.code-stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.6rem, 1.1vw, 1rem);
+    min-height: 0;
+}
+.code-stack .code-block pre {
+    font-size: clamp(0.58rem, 0.78vw, 0.74rem);
+    line-height: 1.55;
+    padding: clamp(0.7rem, 1.2vw, 1.1rem);
+}
+.code-stack .code-block__head {
+    padding: clamp(0.4rem, 0.7vw, 0.65rem) clamp(0.7rem, 1.2vw, 1.1rem);
+}
+.code-stack .code-block__head .filename,
+.code-stack .code-block__head span {
+    font-size: clamp(0.55rem, 0.7vw, 0.66rem);
+}
+
+.code-points {
+    display: flex; flex-direction: column;
+    border-top: 1px solid var(--hair);
+}
+.code-point {
+    padding: clamp(0.85rem, 1.4vw, 1.2rem) 0;
+    border-bottom: 1px solid var(--hair);
+    display: grid;
+    grid-template-columns: clamp(2rem, 3vw, 2.4rem) 1fr;
+    gap: clamp(0.6rem, 1vw, 1rem);
+    align-items: baseline;
+}
+.code-point__num {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 600;
+    font-variation-settings: "opsz" 24;
+    font-size: clamp(1rem, 1.4vw, 1.25rem);
+    color: var(--ink);
+    line-height: 1.1;
+}
+.code-point__title {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(0.92rem, 1.3vw, 1.1rem);
+    color: var(--ink);
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.01em;
+}
+.code-point__desc {
+    font-size: var(--small-size);
+    color: var(--mid);
+    line-height: 1.55;
+}
+.code-point__desc code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--paper-2);
+    padding: 0.05em 0.35em;
+    border: 1px solid var(--hair);
+    color: var(--ink);
+}
+
+/* ===========================================
+   SLIDE 6 — DEEPRESEARCH (editorial layout)
+   =========================================== */
+.dr-stage {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    align-items: center;
+    margin-top: clamp(1rem, 2vw, 1.8rem);
+}
+.dr-output {
+    border: 1px solid var(--hair);
+    background: var(--paper-2);
+    padding: clamp(1.1rem, 1.8vw, 1.7rem);
+    position: relative;
+}
+.dr-output::before {
+    content: '';
+    position: absolute; top: -1px; left: 0;
+    width: clamp(2rem, 5vw, 3.5rem); height: 2px;
+    background: var(--ink);
+}
+.dr-output__meta {
+    font-family: var(--mono);
+    font-size: clamp(0.6rem, 0.78vw, 0.72rem);
+    color: var(--quiet);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: clamp(0.7rem, 1.2vw, 1rem);
+    display: flex; align-items: center; gap: 0.6rem;
+}
+.dr-output__meta .live {
+    width: 6px; height: 6px;
+    background: var(--ink);
+    animation: blink 1.6s steps(2) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+.dr-output__title {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-variation-settings: "opsz" 36;
+    font-size: clamp(1.05rem, 1.5vw, 1.4rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: clamp(0.7rem, 1.1vw, 0.95rem);
+    color: var(--ink);
+}
+.dr-output__byline {
+    font-family: var(--mono);
+    font-size: clamp(0.6rem, 0.75vw, 0.7rem);
+    color: var(--quiet);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding-bottom: clamp(0.6rem, 1vw, 0.85rem);
+    border-bottom: 1px solid var(--hair);
+    margin-bottom: clamp(0.6rem, 1vw, 0.85rem);
+}
+.dr-output__body {
+    font-family: var(--serif);
+    font-variation-settings: "opsz" 14;
+    font-size: clamp(0.78rem, 1.05vw, 0.95rem);
+    color: var(--ink-soft);
+    line-height: 1.65;
+}
+.dr-output__body p { margin-bottom: clamp(0.5rem, 0.85vw, 0.7rem); }
+.dr-output__body p:last-child { margin-bottom: 0; }
+.dr-output__body .h {
+    font-style: italic;
+    font-weight: 600;
+    color: var(--ink);
+}
+.dr-output__body sup {
+    font-family: var(--mono);
+    font-size: 0.65em;
+    color: var(--ink);
+    margin: 0 0.1em;
+    font-style: normal;
+    vertical-align: super;
+    line-height: 0;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 1px;
+}
+
+/* ===========================================
+   SLIDE 7 — PRODUCTS (editorial cards)
+   =========================================== */
+.products {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-top: 1px solid var(--hair);
+    border-left: 1px solid var(--hair);
+    margin-top: clamp(1.5rem, 2.8vw, 2.5rem);
+    max-width: 1200px;
+    width: 100%;
+}
+.product {
+    position: relative;
+    padding: clamp(1.2rem, 2vw, 1.8rem);
+    border-right: 1px solid var(--hair);
+    border-bottom: 1px solid var(--hair);
+    text-decoration: none;
+    color: inherit;
+    background: transparent;
+    transition: background 0.35s var(--ease);
+    display: flex; flex-direction: column;
+    gap: clamp(0.5rem, 0.9vw, 0.85rem);
+    min-height: 0;
+}
+.product:hover { background: var(--paper-2); }
+.product__head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 0.6rem;
+    padding-bottom: clamp(0.5rem, 0.9vw, 0.8rem);
+    border-bottom: 1px solid var(--hair);
+}
+.product__tag {
+    font-family: var(--mono);
+    font-size: clamp(0.55rem, 0.72vw, 0.68rem);
+    color: var(--quiet);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+.product__num {
+    font-family: var(--serif);
+    font-style: italic;
+    font-variation-settings: "opsz" 24;
+    font-size: clamp(0.85rem, 1.05vw, 1rem);
+    color: var(--quiet);
+}
+.product__name {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-variation-settings: "opsz" 96;
+    font-size: clamp(1.2rem, 2vw, 1.85rem);
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+}
+.product__desc {
+    font-size: clamp(0.78rem, 1vw, 0.92rem);
+    color: var(--mid);
+    line-height: 1.55;
+    flex: 1;
+}
+.product__url {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-family: var(--mono);
+    font-size: clamp(0.65rem, 0.85vw, 0.78rem);
+    color: var(--ink);
+    margin-top: auto;
+    letter-spacing: 0.05em;
+    padding-top: clamp(0.3rem, 0.6vw, 0.5rem);
+}
+.product__url::before {
+    content: '↗'; color: var(--ink);
+    transition: transform 0.3s var(--ease);
+}
+.product:hover .product__url::before {
+    transform: translate(3px, -3px);
+}
+
+/* "Also in the wild" — compact editorial credit line below the product grid */
+.patrons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: clamp(0.5rem, 1.2vw, 1rem) clamp(0.4rem, 0.9vw, 0.75rem);
+    margin-top: clamp(0.9rem, 1.6vw, 1.4rem);
+    padding-top: clamp(0.7rem, 1.3vw, 1.1rem);
+    border-top: 1px solid var(--hair);
+    max-width: 1200px;
+    width: 100%;
+}
+.patrons__label {
+    font-family: var(--mono);
+    font-size: clamp(0.6rem, 0.75vw, 0.7rem);
+    color: var(--quiet);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+.patrons__items {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: clamp(0.25rem, 0.6vw, 0.55rem);
+}
+.patrons__items span {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 600;
+    font-variation-settings: "opsz" 14;
+    font-size: clamp(0.88rem, 1.1vw, 1.05rem);
+    color: var(--ink);
+    letter-spacing: -0.005em;
+}
+.patrons__items span:not(:last-child)::after {
+    content: '·';
+    margin-left: clamp(0.25rem, 0.6vw, 0.55rem);
+    color: var(--faint);
+    font-style: normal;
+}
+
+/* ===========================================
+   SLIDE 8 — INVERTED CLOSING
+   =========================================== */
+.slide--ink {
+    background: var(--ink-paper);
+    color: var(--ink-text);
+}
+.slide--ink .masthead,
+.slide--ink .colophon {
+    border-color: var(--ink-hair);
+    color: var(--ink-quiet);
+}
+.slide--ink .masthead__brand .mark { background: var(--ink-text); }
+.slide--ink .masthead__meta,
+.slide--ink .colophon__hint { color: var(--ink-quiet); }
+.slide--ink .colophon__hint .key {
+    border-color: var(--ink-hair); color: var(--ink-quiet);
+}
+.slide--ink .colophon__page b { color: var(--ink-text); }
+.slide--ink .eyebrow { color: var(--ink-text); }
+.slide--ink .eyebrow::after { background: var(--ink-text); }
+.slide--ink .eyebrow .num { color: var(--ink-text); }
+.slide--ink h1,
+.slide--ink h2,
+.slide--ink .statement { color: var(--ink-text); }
+.slide--ink .sub { color: var(--ink-quiet); }
+
+.close-cta {
+    margin-top: clamp(1.8rem, 3.5vw, 3rem);
+    display: inline-flex; align-items: center; gap: 0.9rem;
+    padding: clamp(0.8rem, 1.3vw, 1.1rem) clamp(1.4rem, 2.2vw, 2rem);
+    background: var(--ink-text);
+    color: var(--ink-paper);
+    text-decoration: none;
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+    letter-spacing: -0.01em;
+    align-self: flex-start;
+    border: 1px solid var(--ink-text);
+    transition: all 0.3s var(--ease);
+}
+.close-cta:hover {
+    background: transparent;
+    color: var(--ink-text);
+}
+.close-cta svg { transition: transform 0.3s var(--ease); }
+.close-cta:hover svg { transform: translateX(4px); }
+
+.close-meta {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    display: flex; gap: clamp(1.5rem, 3vw, 3rem); flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: var(--small-size);
+    color: var(--ink-quiet);
+    padding-top: clamp(1.2rem, 2vw, 1.8rem);
+    border-top: 1px solid var(--ink-hair);
+    max-width: 700px;
+}
+.close-meta b {
+    display: block; color: var(--ink-text);
+    font-weight: 500;
+    font-size: 0.78em;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+}
+.slide--ink .dots { /* no override needed; dots are fixed-position */ }
+
+/* ===========================================
+   SLIDE 6 — INTEGRATIONS (8 cards in a 4×2 hairline grid)
+   =========================================== */
+.integrations {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--hair);
+    border-left: 1px solid var(--hair);
+    margin-top: clamp(1.5rem, 2.8vw, 2.5rem);
+    max-width: 1300px;
+    width: 100%;
+}
+.integration {
+    padding: clamp(0.85rem, 1.5vw, 1.4rem);
+    border-right: 1px solid var(--hair);
+    border-bottom: 1px solid var(--hair);
+    background: transparent;
+    transition: background 0.35s var(--ease);
+    display: flex; flex-direction: column;
+    gap: clamp(0.3rem, 0.6vw, 0.6rem);
+    min-height: 0;
+}
+.integration:hover { background: var(--paper-2); }
+.integration__head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: clamp(0.4rem, 0.8vw, 0.7rem);
+}
+.integration__icon {
+    width: clamp(1.3rem, 1.8vw, 1.65rem);
+    height: clamp(1.3rem, 1.8vw, 1.65rem);
+    color: var(--ink);
+    stroke-width: 1.5;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.integration__tag {
+    font-family: var(--mono);
+    font-size: clamp(0.5rem, 0.65vw, 0.62rem);
+    color: var(--quiet);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+.integration__name {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(0.88rem, 1.25vw, 1.1rem);
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    margin-bottom: 0.2rem;
+}
+.integration__hint {
+    font-size: clamp(0.7rem, 0.88vw, 0.82rem);
+    color: var(--mid);
+    line-height: 1.45;
+}
+
+/* ===========================================
+   SLIDE 10 — THE OFFER (editorial coupon spread)
+   Layout: stacked cards (left) | big QR + CTA (right)
+   =========================================== */
+.offer-stage {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: clamp(1rem, 2.5vw, 2.4rem);
+    align-items: center;
+    margin-top: clamp(1rem, 2vw, 1.8rem);
+    max-width: 1200px;
+    width: 100%;
+}
+.offer-cards-stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.6rem, 1.2vw, 1rem);
+}
+.offer-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: clamp(0.7rem, 1.4vw, 1.2rem);
+    text-align: right;
+}
+.offer-card {
+    border: 1px solid var(--hair);
+    background: var(--paper-2);
+    padding: clamp(1rem, 1.8vw, 1.6rem);
+    position: relative;
+    transition: background 0.35s var(--ease);
+    overflow: hidden;
+}
+.offer-card::before {
+    content: '';
+    position: absolute; top: -1px; left: 0;
+    width: clamp(2rem, 5vw, 3.5rem); height: 2px;
+    background: var(--ink);
+}
+.offer-card:hover { background: var(--paper); }
+.offer-card__tag {
+    font-family: var(--mono);
+    font-size: clamp(0.6rem, 0.78vw, 0.72rem);
+    color: var(--quiet);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: clamp(0.4rem, 0.8vw, 0.7rem);
+}
+.offer-card__num {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 700;
+    font-variation-settings: "opsz" 144;
+    font-size: clamp(2.4rem, 5.8vw, 4.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+    margin-bottom: clamp(0.35rem, 0.7vw, 0.6rem);
+}
+.offer-card__label {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(0.95rem, 1.4vw, 1.2rem);
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+    letter-spacing: -0.01em;
+}
+.offer-card__detail {
+    font-family: var(--mono);
+    font-size: clamp(0.62rem, 0.8vw, 0.74rem);
+    color: var(--mid);
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.offer-cta-row {
+    display: flex; align-items: center;
+    gap: clamp(1rem, 2vw, 1.8rem);
+    margin-top: clamp(1.3rem, 2.2vw, 2rem);
+    flex-wrap: wrap;
+}
+.offer-cta {
+    display: inline-flex; align-items: center; gap: 0.7rem;
+    padding: clamp(0.8rem, 1.3vw, 1.05rem) clamp(1.4rem, 2.2vw, 1.9rem);
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(0.95rem, 1.4vw, 1.1rem);
+    letter-spacing: -0.01em;
+    border: 1px solid var(--ink);
+    transition: all 0.3s var(--ease);
+}
+.offer-cta:hover { background: transparent; color: var(--ink); }
+.offer-cta svg { transition: transform 0.3s var(--ease); }
+.offer-cta:hover svg { transform: translateX(4px); }
+.offer-fineprint {
+    font-family: var(--mono);
+    font-size: var(--small-size);
+    color: var(--quiet);
+    letter-spacing: 0.05em;
+}
+.offer-qr {
+    width: clamp(190px, 24vw, 300px);
+    height: auto;
+    display: block;
+    /* QR must stay crisp at any size */
+    image-rendering: -webkit-optimize-contrast;
+}
+
+/* DeepResearch points — 2-column grid variant */
+.code-points.dr-points {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: clamp(0.8rem, 1.5vw, 1.5rem);
+    border-top: 1px solid var(--hair);
+}
+
+/* ===========================================
+   SLIDE 11 — THANK YOU (team / handles)
+   =========================================== */
+.thanks-heading {
+    font-size: clamp(3rem, 9vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+}
+.thanks-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(0.8rem, 2vw, 2rem);
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    max-width: 1100px;
+    width: 100%;
+    align-self: center;
+}
+.profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+    padding: clamp(0.8rem, 1.6vw, 1.4rem);
+    border: 1px solid var(--hair);
+    background: var(--paper-2);
+    transition: all 0.4s var(--ease);
+    position: relative;
+}
+.profile::before {
+    content: '';
+    position: absolute; top: -1px; left: 0;
+    width: clamp(1.5rem, 4vw, 2.5rem); height: 2px;
+    background: var(--ink);
+}
+.profile:hover {
+    transform: translateY(-4px);
+    background: var(--paper);
+}
+.profile__photo {
+    width: clamp(5rem, 9vw, 8rem);
+    height: clamp(5rem, 9vw, 8rem);
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid var(--hair);
+    margin-bottom: clamp(0.7rem, 1.3vw, 1.1rem);
+    background: var(--paper);
+    flex-shrink: 0;
+}
+.profile__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    /* Desaturate to match B&W theme; reveal colour on hover */
+    filter: grayscale(100%) contrast(1.05);
+    transition: filter 0.5s var(--ease);
+}
+.profile:hover .profile__photo img {
+    filter: grayscale(0%);
+}
+.profile__name {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-variation-settings: "opsz" 36;
+    font-size: clamp(0.95rem, 1.4vw, 1.25rem);
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    margin-bottom: 0.35rem;
+    color: var(--ink);
+}
+.profile__handle {
+    font-family: var(--mono);
+    font-size: clamp(0.7rem, 0.9vw, 0.82rem);
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.02em;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+}
+.profile__handle svg {
+    width: clamp(0.7rem, 0.9vw, 0.85rem);
+    height: clamp(0.7rem, 0.9vw, 0.85rem);
+    fill: var(--ink);
+}
+.profile__role {
+    font-family: var(--mono);
+    font-size: clamp(0.55rem, 0.7vw, 0.65rem);
+    color: var(--quiet);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+/* ===========================================
+   RESPONSIVE — clamp content for shorter viewports.
+   =========================================== */
+@media (max-height: 760px) {
+    :root {
+        --slide-padding: clamp(1.2rem, 4vw, 3rem);
+        --display-size: clamp(2.5rem, 9vw, 8rem);
+    }
+}
+@media (max-height: 640px) {
+    :root {
+        --slide-padding: clamp(0.9rem, 3vw, 2.2rem);
+        --display-size: clamp(2.2rem, 8vw, 6rem);
+        --h2-size:      clamp(1.4rem, 4.5vw, 3rem);
+    }
+    .colophon__hint { display: none; }
+}
+@media (max-height: 540px) {
+    :root {
+        --slide-padding: clamp(0.7rem, 2.4vw, 1.5rem);
+    }
+    .dots { display: none; }
+}
+@media (max-width: 760px) {
+    .pillars,
+    .verticals,
+    .integrations { grid-template-columns: repeat(2, 1fr); }
+    .code-stage,
+    .dr-stage    { grid-template-columns: 1fr; }
+    .products,
+    .offer-stage { grid-template-columns: 1fr; }
+    .thanks-grid { grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+    .dots        { display: none; }
+}
+@media (max-width: 520px) {
+    .pillars      { grid-template-columns: 1fr; }
+    .verticals    { grid-template-columns: 1fr; }
+    .integrations { grid-template-columns: 1fr; }
+    .thanks-grid  { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+    html { scroll-behavior: auto; }
+    .slide.is-visible .masthead,
+    .slide.is-visible .colophon { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="dots" id="navDots" aria-label="Slide navigation"></nav>
+
+<!-- ============================================================
+     SLIDE 1 · COVER (editorial masthead)
+     ============================================================ -->
+<section class="slide" data-slide="1" data-label="Cover">
+    <header class="masthead">
+        <div class="masthead__brand"><span class="mark"></span>Valyu</div>
+        <div class="masthead__meta">Issue Nº 01 · May 2026</div>
+    </header>
+
+    <div class="cover">
+        <div class="cover__top reveal reveal--1">
+            <span>AI Demo Night</span>
+            <span>Encode Hub · London</span>
+            <span>Wed 06 May</span>
+        </div>
+
+        <div class="cover__center">
+            <div class="cover__rule reveal reveal--2"></div>
+            <div class="cover__mark reveal reveal--3">
+                <svg viewBox="0 0 450 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Valyu" fill="currentColor">
+                    <title>Valyu</title>
+                    <g transform="translate(-5.999996, 106.884174)"><path d="M 48.3125 1.734375 L 59.78125 1.734375 L 91.5625 -71.453125 L 91.5625 -77.5 L 16.328125 -77.5 L 16.328125 -71.453125 Z M 64.421875 -32.640625 L 54.15625 -7.140625 L 53.609375 -7.140625 L 43.234375 -32.640625 L 27.78125 -68.96875 L 79.984375 -68.96875 Z M 64.421875 -32.640625"/></g>
+                    <g transform="translate(94.483241, 106.726581)"><path d="M 28.625 0 L 3.546875 -75.890625 L 12.375 -75.890625 L 35.84375 -4.3125 L 38.3125 -4.3125 L 61.890625 -75.890625 L 70.609375 -75.890625 L 45.53125 0 Z M 28.625 0"/></g>
+                    <g transform="translate(168.756412, 106.726581)"><path d="M 70.609375 0 L 61.890625 0 L 52.421875 -28.84375 L 21.84375 -28.84375 L 12.375 0 L 3.546875 0 L 28.625 -75.890625 L 45.53125 -75.890625 Z M 35.84375 -71.578125 L 24.328125 -36.375 L 49.9375 -36.375 L 38.3125 -71.578125 Z M 35.84375 -71.578125"/></g>
+                    <g transform="translate(243.029582, 106.726581)"><path d="M 54.890625 0 L 14.421875 1.078125 C 12.335938 1.148438 10.722656 0.59375 9.578125 -0.59375 C 8.429688 -1.78125 7.859375 -3.375 7.859375 -5.375 L 7.859375 -75.890625 L 16.6875 -75.890625 L 16.6875 -6.453125 L 54.890625 -7.53125 Z M 54.890625 0"/></g>
+                    <g transform="translate(301.479327, 106.726581)"><path d="M 36.703125 -38.859375 L 57.90625 -75.890625 L 67.390625 -75.890625 L 39.828125 -28.3125 L 39.828125 0 L 31.109375 0 L 31.109375 -28.3125 L 3.546875 -75.890625 L 13.03125 -75.890625 L 34.234375 -38.859375 L 34.234375 -32.71875 L 36.703125 -32.71875 Z M 36.703125 -38.859375"/></g>
+                    <g transform="translate(372.415581, 106.726581)"><path d="M 5.703125 -28.203125 L 5.703125 -75.890625 L 14.53125 -75.890625 L 14.53125 -29.59375 C 14.53125 -21.914062 16.085938 -16.140625 19.203125 -12.265625 C 22.328125 -8.390625 27.835938 -6.453125 35.734375 -6.453125 C 43.628906 -6.453125 49.15625 -8.390625 52.3125 -12.265625 C 55.46875 -16.140625 57.046875 -21.914062 57.046875 -29.59375 L 57.046875 -75.890625 L 65.875 -75.890625 L 65.875 -28.203125 C 65.875 -18.734375 63.453125 -11.484375 58.609375 -6.453125 C 53.765625 -1.429988 46.140625 1.078125 35.734375 1.078125 C 25.398438 1.078125 17.8125 -1.429988 12.96875 -6.453125 C 8.125 -11.484375 5.703125 -18.734375 5.703125 -28.203125 Z M 5.703125 -28.203125"/></g>
+                </svg>
+            </div>
+            <div class="cover__tagline reveal reveal--4">
+                The search layer<br>
+                <em>AI agents (and humans)</em> actually need.
+            </div>
+            <div class="cover__rule reveal reveal--5"></div>
+        </div>
+
+        <div class="cover__bottom reveal reveal--6">
+            <span>Search API</span>
+            <span>DeepResearch API</span>
+            <span>For Knowledge Work</span>
+        </div>
+    </div>
+
+    <footer class="colophon">
+        <span class="colophon__page"><b>i.</b>Cover</span>
+        <span class="colophon__hint">Press <span class="key">→</span> to begin</span>
+    </footer>
+</section>
+
+<!-- ============================================================
+     SLIDE 2 · STATEMENT
+     ============================================================ -->
+<section class="slide" data-slide="2" data-label="The Problem">
+    <header class="masthead">
+        <div class="masthead__brand"><span class="mark"></span>Valyu</div>
+        <div class="masthead__meta">02 / 11 · The Problem</div>
+    </header>
+
+    <div class="eyebrow reveal reveal--1"><span class="num">i</span>The Problem</div>
+    <h2 class="statement reveal reveal--2">
+        <span class="strike">Web search</span> was built<br>
+        for <em>humans</em> clicking links.
+    </h2>
+    <p class="sub reveal reveal--3">
+        It's the wrong primitive for agents doing real knowledge work.
+        Brittle scraping, half-rendered pages, no citations, no domain depth.
+    </p>
+
+    <footer class="colophon">
+        <span class="colophon__page"><b>02</b>The Problem</span>
+        <span class="colophon__hint">↑ ↓ to navigate</span>
+    </footer>
+</section>
+
+<!-- ============================================================
+     SLIDE 3 · PILLARS
+     ============================================================ -->
+<section class="slide" data-slide="3" data-label="The Product">
+    <header class="masthead">
+        <div class="masthead__brand"><span class="mark"></span>Valyu</div>
+        <div class="masthead__meta">03 / 11 · The Product</div>
+    </header>
+
+    <div class="eyebrow reveal reveal--1"><span class="num">ii</span>What Valyu Is</div>
+    <h2 class="reveal reveal--2">
+        Search &amp; <em>DeepResearch</em><br>for Knowledge Work.
+    </h2>
+
+    <div class="pillars">
+        <div class="pillar reveal reveal--3">
+            <div class="pillar__num">01</div>
+            <div class="pillar__title">Specialized Verticals</div>
+            <div class="pillar__desc">SEC, academic, patents, biomedical, financial, economics. Domain-deep where Google goes shallow.</div>
+        </div>
+        <div class="pillar reveal reveal--4">
+            <div class="pillar__num">02</div>
+            <div class="pillar__title">Web Search</div>
+            <div class="pillar__desc">A web search API engineered for agents — citable, structured, token-efficient.</div>
+        </div>
+        <div class="pillar reveal reveal--5">
+            <div class="pillar__num">03</div>
+            <div class="pillar__title">DeepResearch</div>
+            <div class="pillar__desc">Hand off a question. Get back a fully-cited, multi-step research report.</div>
+        </div>
+    </div>
+
+    <footer class="colophon">
+        <span class="colophon__page"><b>03</b>The Product</span>
+        <span class="colophon__hint">↑ ↓ to navigate</span>
+    </footer>
+</section>
+
+<!-- ============================================================
+     SLIDE 4 · VERTICALS
+     ============================================================ -->
+<section class="slide" data-slide="4" data-label="The Moat">
+    <header class="masthead">
+        <div class="masthead__brand"><span class="mark"></span>Valyu</div>
+        <div class="masthead__meta">04 / 11 · The Moat</div>
+    </header>
+
+    <div class="eyebrow reveal reveal--1"><span class="num">iii</span>The Moat</div>
+    <h2 class="reveal reveal--2">
+        Domains where Google & Others<br>hits a <em>wall</em>.
+    </h2>
+
+    <div class="verticals">
+        <div class="vertical reveal reveal--3">
+            <div class="vertical__head">
+                <svg class="vertical__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 21V8l8-5 8 5v13"/><path d="M9 21V12h6v9"/><path d="M3 21h18"/>
+                </svg>
+                <span class="vertical__tag">/sec</span>
+            </div>
+            <div class="vertical__name">SEC Filings</div>
+            <div class="vertical__hint">10-Ks, 10-Qs, 8-Ks, footnotes — searchable to the page.</div>
+        </div>
+
+        <div class="vertical reveal reveal--3">
+            <div class="vertical__head">
+                <svg class="vertical__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/><path d="M22 10v6"/>
+                </svg>
+                <span class="vertical__tag">/academic</span>
+            </div>
+            <div class="vertical__name">Academic Papers</div>
+            <div class="vertical__hint">arXiv, peer-reviewed, preprints. Cited, deep, current.</div>
+        </div>
+
+        <div class="vertical reveal reveal--4">
+            <div class="vertical__head">
+                <svg class="vertical__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 18h6"/><path d="M10 22h4"/>
+                    <path d="M12 2a7 7 0 0 0-4 12.7c1 .9 1.5 1.7 1.5 2.8V18h5v-.5c0-1.1.5-1.9 1.5-2.8A7 7 0 0 0 12 2z"/>
+                </svg>
+                <span class="vertical__tag">/patents</span>
+            </div>
+            <div class="vertical__name">Patents</div>
+            <div class="vertical__hint">USPTO, EPO, WIPO — the competitive landscape, indexed.</div>
+        </div>
+
+        <div class="vertical reveal reveal--4">
+            <div class="vertical__head">
+                <svg class="vertical__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 3c4 4 10 6 14 14"/><path d="M19 3c-4 4-10 6-14 14"/>
+                    <path d="M7 6h10M7 18h10M9 10h6M9 14h6"/>
+                </svg>
+                <span class="vertical__tag">/bio</span>
+            </div>
+            <div class="vertical__name">Biomedical</div>
+            <div class="vertical__hint">PubMed, clinical trials, life-sciences corpora.</div>
+        </div>
+
+        <div class="vertical reveal reveal--5">
+            <div class="vertical__head">
+                <svg class="vertical__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>
+                </svg>
+                <span class="vertical__tag">/financial</span>
+            </div>
+            <div class="vertical__name">Financial Markets</div>
+            <div class="vertical__hint">Earnings, transcripts, market data, analyst commentary.</div>
+        </div>
+
+        <div class="vertical reveal reveal--5">
+            <div class="vertical__head">
+                <svg class="vertical__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+                </svg>
+                <span class="vertical__tag">/economics</span>
+            </div>
+            <div class="vertical__name">Economics</div>
+            <div class="vertical__hint">Macro indicators, time series, central-bank releases.</div>
+        </div>
+    </div>
+
+    <footer class="colophon">
+        <span class="colophon__page"><b>04</b>The Moat</span>
+        <span class="colophon__hint">↑ ↓ to navigate</span>
+    </footer>
+</section>
+
+<!-- ============================================================
+     SLIDE 5 · DEVELOPER EXPERIENCE
+     ============================================================ -->
+<section class="slide" data-slide="5" data-label="Developer Experience">
+    <header class="masthead">
+        <div class="masthead__brand"><span class="mark"></span>Valyu</div>
+        <div class="masthead__meta">05 / 11 · Developer Experience</div>
+    </header>
+
+    <div class="eyebrow reveal reveal--1"><span class="num">iv</span>Developer Experience</div>
+    <h2 class="reveal reveal--2">
+        One API. <em>Cited</em> results.<br>Incredible Integration Experience
+    </h2>
+
+    <div class="code-stage">
+        <div class="code-block reveal reveal--3">
+            <div class="code-block__head">
+                <span class="filename">agent.ts</span>
+                <span>Search &amp; DeepResearch</span>
+            </div>
+<pre><span class="tk-kw">import</span> { Valyu } <span class="tk-kw">from</span> <span class="tk-str">"valyu-js"</span>;
+
+<span class="tk-kw">const</span> client = <span class="tk-kw">new</span> <span class="tk-fn">Valyu</span>(<span class="tk-str">"your-api-key"</span>);
+
+<span class="tk-cmt">// Search — direct, cited results</span>
+<span class="tk-kw">const</span> response = <span class="tk-kw">await</span> client.<span class="tk-fn">search</span>({
+  <span class="tk-prop">query</span>: <span class="tk-str">"Latest AI inference datacenter projects"</span>,
+  <span class="tk-prop">searchType</span>: <span class="tk-str">"all"</span>,
+  <span class="tk-prop">maxNumResults</span>: <span class="tk-num">10</span>
+});
+
+<span class="tk-cmt">// DeepResearch — long-horizon, agentic</span>
+<span class="tk-kw">const</span> task = <span class="tk-kw">await</span> client.deepresearch.<span class="tk-fn">create</span>({
+  <span class="tk-prop">query</span>: <span class="tk-str">"The story, origins and impact of EncodeHub London"</span>
+});
+<span class="tk-kw">const</span> status = <span class="tk-kw">await</span> client.deepresearch.<span class="tk-fn">status</span>(task.taskId);</pre>
+        </div>
+
+        <div class="code-points">
+            <div class="code-point reveal reveal--4">
+                <div class="code-point__num">i.</div>
+                <div>
+                    <div class="code-point__title">One SDK, two endpoints</div>
+                    <div class="code-point__desc"><code>search</code> for direct search. <code>deepresearch</code> for long-running agentic reports.</div>
+                </div>
+            </div>
+            <div class="code-point reveal reveal--5">
+                <div class="code-point__num">ii.</div>
+                <div>
+                    <div class="code-point__title">Search returns synchronously</div>
+                    <div class="code-point__desc">Pass a <code>query</code>, pick a <code>searchType</code>, get cited results — ready to feed your app or system.</div>
+                </div>
+            </div>
+            <div class="code-point reveal reveal--6">
+                <div class="code-point__num">iii.</div>
+                <div>
+                    <div class="code-point__title">DeepResearch runs async</div>
+                    <div class="code-point__desc"><code>.create()</code> returns a <code>taskId</code>. Poll <code>.status()</code> for progress and the final cited report.</div>
+                </div>
+            </div>
+            <div class="code-point reveal reveal--7">
+                <div class="code-point__num">iv.</div>
+                <div>
+                    <div class="code-point__title">Drop into any agent</div>
+                    <div class="code-point__desc">Native Python &amp; JS SDKs. MCP server. Works with Claude, GPT, Gemini, the AI SDK — and your stack.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="colophon">
+        <span class="colophon__page"><b>05</b>Developer Experience</span>
+        <span class="colophon__hint">↑ ↓ to navigate</span>
+    </footer>
+</section>
+
+<!-- ============================================================
+     SLIDE 6 · INTEGRATIONS
+     ============================================================ -->
+<section class="slide" data-slide="6" data-label="Integrations">
+    <header class="masthead">
+        <div class="masthead__brand"><span class="mark"></span>Valyu</div>
+        <div class="masthead__meta">06 / 11 · Integrations</div>
+    </header>
+
+    <div class="eyebrow reveal reveal--1"><span class="num">v</span>Integrations</div>
+    <h2 class="reveal reveal--2">
+        Drops in <em>anywhere</em><br>you build.
+    </h2>
+
+    <div class="integrations">
+        <!-- n8n -->
+        <div class="integration reveal reveal--3">
+            <div class="integration__head">
+                <svg class="integration__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="5" cy="12" r="2"/>
+                    <circle cx="12" cy="6" r="2"/>
+                    <circle cx="12" cy="18" r="2"/>
+                    <circle cx="19" cy="12" r="2"/>
+                    <path d="M7 12h3M14 7l3 4M14 17l3-4"/>
+                </svg>
+                <span class="integration__tag">Workflow</span>
+            </div>
+            <div class="integration__name">n8n</div>
+            <div class="integration__hint">Drag-and-drop nodes for any automated workflow.</div>
+        </div>
+
+        <!-- Vercel AI SDK -->
+        <div class="integration reveal reveal--3">
+            <div class="integration__head">
+                <svg class="integration__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 4l10 16H2z"/>
+                </svg>
+                <span class="integration__tag">Web SDK</span>
+            </div>
+            <div class="integration__name">Vercel AI SDK</div>
+            <div class="integration__hint">First-class tool for chat &amp; agent flows.</div>
+        </div>
+
+        <!-- LangChain -->
+        <div class="integration reveal reveal--4">
+            <div class="integration__head">
+                <svg class="integration__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="2" y="9" width="9" height="6" rx="3"/>
+                    <rect x="13" y="9" width="9" height="6" rx="3"/>
+                    <path d="M9 12h6"/>
+                </svg>
+                <span class="integration__tag">Framework</span>
+            </div>
+            <div class="integration__name">LangChain</div>
+            <div class="integration__hint">Native retriever and tool integration.</div>
+        </div>
+
+        <!-- LlamaIndex -->
+        <div class="integration reveal reveal--4">
+            <div class="integration__head">
+                <svg class="integration__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <ellipse cx="12" cy="6" rx="8" ry="3"/>
+                    <path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/>
+                    <path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>
+                </svg>
+                <span class="integration__tag">Framework</span>
+            </div>
+            <div class="integration__name">LlamaIndex</div>
+            <div class="integration__hint">Reader, retriever, query engine support.</div>
+        </div>
+
+        <!-- Valyu CLI -->
+        <div class="integration reveal reveal--5">
+            <div class="integration__head">
+                <svg class="integration__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="1"/>
+                    <path d="M7 10l3 2-3 2M13 14h5"/>
+                </svg>
+                <span class="integration__tag">Terminal</span>
+            </div>
+            <div class="integration__name">Valyu CLI</div>
+            <div class="integration__hint">Search and research from your terminal.</div>
+        </div>
+
+        <!-- Agent Skills -->
+        <div class="integration reveal reveal--5">
+            <div class="integration__head">
+                <svg class="integration__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2l2.4 7.1L22 12l-7.6 2.9L12 22l-2.4-7.1L2 12l7.6-2.9z"/>
+                </svg>
+                <span class="integration__tag">Skill</span>
+            </div>
+            <div class="integration__name">Agent Skills</div>
+            <div class="integration__hint">Drop-in skill for Claude &amp; OpenAI agents.</div>
+        </div>
+
+        <!-- Claude Code plugin -->
+        <div class="integration reveal reveal--6">
+            <div class="integration__head">
+                <svg class="integration__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="1"/>
+                    <path d="M9 10l-2.5 2L9 14M15 10l2.5 2L15 14"/>
+                </svg>
+                <span class="integration__tag">IDE</span>
+            </div>
+            <div class="integration__name">Claude Code</div>
+            <div class="integration__hint">Search inside Claude Code as a plugin.</div>
+        </div>
+
+        <!-- LM Studio Plugin -->
+        <div class="integration reveal reveal--6">
+            <div class="integration__head">
+                <svg class="integration__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="1"/>
+                    <path d="M3 9h18"/>
+                    <circle cx="6" cy="6.5" r=".5" fill="currentColor"/>
+                    <circle cx="9" cy="6.5" r=".5" fill="currentColor"/>
+                    <circle cx="12" cy="14" r="2.5"/>
+                </svg>
+                <span class="integration__tag">Desktop</span>
+            </div>
+            <div class="integration__name">LM Studio</div>
+            <div class="integration__hint">Web-grounded answers for local models.</div>
+        </div>
+    </div>
+
+    <footer class="colophon">
+        <span class="colophon__page"><b>06</b>Integrations</span>
+        <span class="colophon__hint">↑ ↓ to navigate</span>
+    </footer>
+</section>
+
+<!-- ============================================================
+     SLIDE 7 · DEEPRESEARCH
+     ============================================================ -->
+<section class="slide" data-slide="7" data-label="DeepResearch">
+    <header class="masthead">
+        <div class="masthead__brand"><span class="mark"></span>Valyu</div>
+        <div class="masthead__meta">07 / 11 · DeepResearch</div>
+    </header>
+
+    <div class="eyebrow reveal reveal--1"><span class="num">vi</span>Agentic Research</div>
+    <h2 class="reveal reveal--2">
+        Deep Research. <br/>
+        Let's check out a live demo with <em>cited reports</em>.
+    </h2>
+
+    <div class="dr-stage">
+        <div class="code-points dr-points">
+            <div class="code-point reveal reveal--3">
+                <div class="code-point__num">i.</div>
+                <div>
+                    <div class="code-point__title">Multi-step planning</div>
+                    <div class="code-point__desc">Decomposes the question, scopes sources, runs parallel searches.</div>
+                </div>
+            </div>
+            <div class="code-point reveal reveal--3">
+                <div class="code-point__num">ii.</div>
+                <div>
+                    <div class="code-point__title">Long-horizon</div>
+                    <div class="code-point__desc">Runs while you do something else. Returns a verifiable report.</div>
+                </div>
+            </div>
+            <div class="code-point reveal reveal--4">
+                <div class="code-point__num">iii.</div>
+                <div>
+                    <div class="code-point__title">Every claim, sourced</div>
+                    <div class="code-point__desc">Inline citations to filings, papers, patents.</div>
+                </div>
+            </div>
+            <div class="code-point reveal reveal--4">
+                <div class="code-point__num">iv.</div>
+                <div>
+                    <div class="code-point__title">Human in the loop</div>
+                    <div class="code-point__desc">Pause mid-research. Approve, refine, or redirect at any step.</div>
+                </div>
+            </div>
+            <div class="code-point reveal reveal--5">
+                <div class="code-point__num">v.</div>
+                <div>
+                    <div class="code-point__title">Code execution</div>
+                    <div class="code-point__desc">Runs code to analyse, model, and verify findings.</div>
+                </div>
+            </div>
+            <div class="code-point reveal reveal--5">
+                <div class="code-point__num">vi.</div>
+                <div>
+                    <div class="code-point__title">Screenshots</div>
+                    <div class="code-point__desc">Captures visual evidence directly from sources.</div>
+                </div>
+            </div>
+        </div>
+
+        <article class="dr-output reveal reveal--4">
+            <div class="dr-output__meta">
+                <span class="live"></span>deep_research · 14s elapsed
+            </div>
+            <h3 class="dr-output__title">NVIDIA: H200 Supply &amp; AI Demand Map (2026)</h3>
+            <div class="dr-output__byline">Synthesised from 3 verticals · 27 sources · 14s</div>
+            <div class="dr-output__body">
+                <p><span class="h">Demand outlook —</span> NVIDIA disclosed multi-year H200 supply commitments to hyperscalers totalling capacity through 2027<sup>1</sup>, with management citing "sustained demand visibility" on the most recent earnings call<sup>2</sup>.</p>
+                <p><span class="h">Capacity risk —</span> TSMC CoWoS-L throughput remains the binding constraint; recent peer-reviewed work shows packaging yield gains of 18%<sup>3</sup>.</p>
+                <p><span class="h">Competitive frame —</span> Three new accelerator patents filed Q1 by competing labs<sup>4</sup> suggest…</p>
+            </div>
+        </article>
+    </div>
+
+    <footer class="colophon">
+        <span class="colophon__page"><b>07</b>DeepResearch</span>
+        <span class="colophon__hint">↑ ↓ to navigate</span>
+    </footer>
+</section>
+
+<!-- ============================================================
+     SLIDE 8 · PRODUCTS
+     ============================================================ -->
+<section class="slide" data-slide="8" data-label="In the Wild">
+    <header class="masthead">
+        <div class="masthead__brand"><span class="mark"></span>Valyu</div>
+        <div class="masthead__meta">08 / 11 · In the Wild</div>
+    </header>
+
+    <div class="eyebrow reveal reveal--1"><span class="num">vii</span>In the Wild</div>
+    <h2 class="reveal reveal--2">Built with <em>Valyu</em>.</h2>
+
+    <div class="products">
+        <a class="product reveal reveal--3" href="https://globalthreatmap.up.railway.app/" target="_blank" rel="noopener">
+            <div class="product__head">
+                <span class="product__tag">Geopolitical</span>
+                <span class="product__num">i.</span>
+            </div>
+            <div class="product__name">Global Threat Map</div>
+            <p class="product__desc">Live global threat intelligence visualised on a real-time map. Pulls and synthesises open-source signals through Valyu's research stack.</p>
+            <div class="product__url">globalthreatmap.up.railway.app</div>
+        </a>
+
+        <a class="product reveal reveal--4" href="https://finance.valyu.ai/" target="_blank" rel="noopener">
+            <div class="product__head">
+                <span class="product__tag">Finance</span>
+                <span class="product__num">ii.</span>
+            </div>
+            <div class="product__name">Valyu Finance</div>
+            <p class="product__desc">AI-native financial research, conversational. Ask anything about markets, filings, or earnings — answered with citations.</p>
+            <div class="product__url">finance.valyu.ai</div>
+        </a>
+
+        <a class="product reveal reveal--5" href="https://consultralph.com/" target="_blank" rel="noopener">
+            <div class="product__head">
+                <span class="product__tag">Strategy</span>
+                <span class="product__num">iii.</span>
+            </div>
+            <div class="product__name">Consult Ralph</div>
+            <p class="product__desc">A strategic consulting copilot powered by deep research. Turns hard business questions into structured, sourced answers.</p>
+            <div class="product__url">consultralph.com</div>
+        </a>
+
+        <a class="product reveal reveal--6" href="https://history.valyu.ai/" target="_blank" rel="noopener">
+            <div class="product__head">
+                <span class="product__tag">History</span>
+                <span class="product__num">iv.</span>
+            </div>
+            <div class="product__name">Valyu History</div>
+            <p class="product__desc">Conversational AI for historical research. Explore any era, event, or figure — answered with cited sources.</p>
+            <div class="product__url">history.valyu.ai</div>
+        </a>
+    </div>
+
+    <div class="patrons reveal reveal--7">
+        <div class="patrons__label">In Use by: </div>
+        <div class="patrons__items">
+            <span>Government</span>
+            <span>Investment Banks</span>
+            <span>Private Equity</span>
+            <span>AI Startups from YC</span>
+        </div>
+    </div>
+
+    <footer class="colophon">
+        <span class="colophon__page"><b>08</b>In the Wild</span>
+        <span class="colophon__hint">↑ ↓ to navigate</span>
+    </footer>
+</section>
+
+<!-- ============================================================
+     SLIDE 9 · INVERTED CLOSING
+     ============================================================ -->
+<section class="slide slide--ink" data-slide="9" data-label="Closing">
+    <header class="masthead">
+        <div class="masthead__brand"><span class="mark"></span>Valyu</div>
+        <div class="masthead__meta">09 / 11 · Closing</div>
+    </header>
+
+    <div class="eyebrow reveal reveal--1"><span class="num">viii</span>The Pitch</div>
+    <h2 class="statement reveal reveal--2">
+        Build agents, systems, apps & factual reports on the<br>
+        <em>search layer</em><br>
+        the AI stack is missing.
+    </h2>
+    <p class="sub reveal reveal--3">
+        Try it on the hardest question you have. We'll find the answer — with citations.
+    </p>
+
+    <a class="close-cta reveal reveal--4" href="https://valyu.ai" target="_blank" rel="noopener">
+        Get the API
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+
+    <div class="close-meta reveal reveal--5">
+        <div><b>Web</b>valyu.ai</div>
+        <div><b>Docs</b>docs.valyu.ai</div>
+        <div><b>SDKs</b>Python · JavaScript · MCP</div>
+    </div>
+
+    <footer class="colophon">
+        <span class="colophon__page"><b>09</b>Closing</span>
+        <span class="colophon__hint">↓ for the offer</span>
+    </footer>
+</section>
+
+<!-- ============================================================
+     SLIDE 10 · THE OFFER
+     ============================================================ -->
+<section class="slide" data-slide="10" data-label="The Offer">
+    <header class="masthead">
+        <div class="masthead__brand"><span class="mark"></span>Valyu</div>
+        <div class="masthead__meta">10 / 11 · The Offer</div>
+    </header>
+
+    <div class="eyebrow reveal reveal--1"><span class="num">ix</span>The Offer</div>
+    <h2 class="reveal reveal--2">
+        Try it <em>on us</em>.
+    </h2>
+    <p class="sub reveal reveal--3">
+        What you get the moment you sign up — starting tonight.
+    </p>
+
+    <div class="offer-stage">
+        <div class="offer-cards-stack">
+            <div class="offer-card reveal reveal--4">
+                <div class="offer-card__tag">On Sign-up</div>
+                <div class="offer-card__num">$20</div>
+                <div class="offer-card__label">Free credit, on us.</div>
+                <div class="offer-card__detail">No card required · Try the API immediately</div>
+            </div>
+            <div class="offer-card reveal reveal--5">
+                <div class="offer-card__tag">First Month</div>
+                <div class="offer-card__num">50% off</div>
+                <div class="offer-card__label">Every plan, automatic.</div>
+                <div class="offer-card__detail">Applied at checkout · Any tier you pick</div>
+            </div>
+        </div>
+
+        <div class="offer-side reveal reveal--6">
+            <img src="qr-involve-me.png" alt="Scan to claim free credit" class="offer-qr">
+            <span class="offer-fineprint">Scan or visit valyu.ai · for new accounts</span>
+        </div>
+    </div>
+
+    <footer class="colophon">
+        <span class="colophon__page"><b>10</b>The Offer</span>
+        <span class="colophon__hint">↓ for thanks</span>
+    </footer>
+</section>
+
+<!-- ============================================================
+     SLIDE 11 · THANK YOU
+     ============================================================ -->
+<section class="slide" data-slide="11" data-label="Thank You">
+    <header class="masthead">
+        <div class="masthead__brand"><span class="mark"></span>Valyu</div>
+        <div class="masthead__meta">11 / 11 · Thank You</div>
+    </header>
+
+    <div class="eyebrow reveal reveal--1"><span class="num">x</span>Find Us</div>
+    <h2 class="reveal reveal--2 thanks-heading">
+        Thank <em>you</em>.
+    </h2>
+    <p class="sub reveal reveal--3">
+        Questions, ideas, or want help on AI agents & Valyu? Find us on X.
+    </p>
+
+    <div class="thanks-grid">
+        <a class="profile reveal reveal--4" href="https://x.com/unicodeveloper" target="_blank" rel="noopener">
+            <div class="profile__photo">
+                <img src="https://unavatar.io/x/unicodeveloper?fallback=https://unavatar.io/twitter/unicodeveloper" alt="Prosper Otemuyiwa" loading="lazy">
+            </div>
+            <div class="profile__name">Prosper Otemuyiwa</div>
+            <div class="profile__handle">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                @unicodeveloper
+            </div>
+            <div class="profile__role">AI Aficionado</div>
+        </a>
+
+        <a class="profile reveal reveal--5" href="https://x.com/valyuofficial" target="_blank" rel="noopener">
+            <div class="profile__photo">
+                <img src="https://unavatar.io/x/valyuofficial?fallback=https://unavatar.io/twitter/valyuofficial" alt="Valyu" loading="lazy">
+            </div>
+            <div class="profile__name">Valyu</div>
+            <div class="profile__handle">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                @valyuofficial
+            </div>
+            <div class="profile__role">Company</div>
+        </a>
+
+        <a class="profile reveal reveal--6" href="https://x.com/yorkeccak" target="_blank" rel="noopener">
+            <div class="profile__photo">
+                <img src="https://unavatar.io/x/yorkeccak?fallback=https://unavatar.io/twitter/yorkeccak" alt="Harvey" loading="lazy">
+            </div>
+            <div class="profile__name">Harvey</div>
+            <div class="profile__handle">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                @yorkeccak
+            </div>
+            <div class="profile__role">Co-founder</div>
+        </a>
+    </div>
+
+    <footer class="colophon">
+        <span class="colophon__page"><b>fin.</b>Thank you</span>
+        <span class="colophon__hint">↑ to start over</span>
+    </footer>
+</section>
+
+<script>
+/* ===========================================
+   Slide controller — keyboard nav, scroll-snap,
+   dot navigation, reveal-on-view.
+   =========================================== */
+class SlideDeck {
+    constructor() {
+        this.slides      = Array.from(document.querySelectorAll('.slide'));
+        this.dotsHost    = document.getElementById('navDots');
+        this.activeIndex = 0;
+
+        this.buildDots();
+        this.observe();
+        this.bindKeys();
+
+        /* Reveal first slide immediately */
+        this.slides[0]?.classList.add('is-visible');
+        this.dots[0]?.classList.add('is-active');
+    }
+
+    buildDots() {
+        this.slides.forEach((slide, i) => {
+            const btn = document.createElement('button');
+            btn.setAttribute('aria-label', `Go to slide ${i + 1}: ${slide.dataset.label || ''}`);
+            btn.addEventListener('click', () => this.goTo(i));
+            this.dotsHost.appendChild(btn);
+        });
+        this.dots = Array.from(this.dotsHost.children);
+    }
+
+    observe() {
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const idx = this.slides.indexOf(entry.target);
+                if (entry.isIntersecting && entry.intersectionRatio > 0.5) {
+                    entry.target.classList.add('is-visible');
+                    this.setActive(idx);
+                }
+            });
+        }, { threshold: [0, 0.5, 1] });
+        this.slides.forEach(s => io.observe(s));
+    }
+
+    setActive(idx) {
+        if (idx === this.activeIndex) return;
+        this.activeIndex = idx;
+        this.dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+    }
+
+    goTo(idx) {
+        const i = Math.max(0, Math.min(this.slides.length - 1, idx));
+        this.slides[i].scrollIntoView({ behavior: 'smooth' });
+    }
+
+    bindKeys() {
+        window.addEventListener('keydown', (e) => {
+            if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) {
+                e.preventDefault();
+                this.goTo(this.activeIndex + 1);
+            } else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) {
+                e.preventDefault();
+                this.goTo(this.activeIndex - 1);
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                this.goTo(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                this.goTo(this.slides.length - 1);
+            }
+        });
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => new SlideDeck());
+</script>
+</body>
+</html>
